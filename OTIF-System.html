@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OTIF Report System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue:        #1a73e8;
+  --blue-dark:   #1557b0;
+  --blue-light:  #e8f0fe;
+  --green:       #0f9d58;
+  --green-dark:  #0a7a3c;
+  --green-light: #e6f4ea;
+  --orange:      #e37400;
+  --orange-dark: #b35e00;
+  --orange-light:#fef3e2;
+  --red:         #d93025;
+  --red-light:   #fce8e6;
+  --gray-50:     #f8f9fa;
+  --gray-100:    #f1f3f4;
+  --gray-200:    #e8eaed;
+  --gray-400:    #9aa0a6;
+  --gray-600:    #5f6368;
+  --gray-800:    #3c4043;
+  --gray-900:    #202124;
+  --radius:      12px;
+  --shadow:      0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:   0 8px 32px rgba(0,0,0,.12);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f0f4ff;
+  min-height: 100vh;
+  color: var(--gray-900);
+}
+
+/* ══════════════════════════════════════
+   LANDING PAGE
+══════════════════════════════════════ */
+#landingPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+  position: relative;
+  overflow: hidden;
+}
+#landingPage::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: rgba(255,255,255,.04);
+  border-radius: 50%;
+  top: -200px; right: -200px;
+}
+#landingPage::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: rgba(255,255,255,.03);
+  border-radius: 50%;
+  bottom: -150px; left: -100px;
+}
+
+.landing-card {
+  background: rgba(255,255,255,.97);
+  border-radius: 24px;
+  padding: 56px 48px;
+  max-width: 460px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(0,0,0,.18);
+  position: relative;
+  z-index: 1;
+  animation: fadeUp .5s ease;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+
+.landing-logo {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 24px;
+  box-shadow: 0 8px 24px rgba(26,115,232,.35);
+}
+.landing-card h1 {
+  font-size: 26px; font-weight: 700;
+  color: var(--gray-900); margin-bottom: 8px;
+  line-height: 1.3;
+}
+.landing-card p {
+  font-size: 14px; color: var(--gray-600);
+  margin-bottom: 36px; font-weight: 300;
+}
+
+.btn-enter {
+  width: 100%;
+  padding: 15px 32px;
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px; font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  box-shadow: 0 4px 16px rgba(26,115,232,.4);
+  letter-spacing: .01em;
+}
+.btn-enter:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,115,232,.45); }
+.btn-enter:active { transform: translateY(0); }
+
+.landing-footer {
+  margin-top: 24px;
+  font-size: 12px; color: var(--gray-400);
+}
+
+/* ══════════════════════════════════════
+   PASSWORD MODAL
+══════════════════════════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+.modal {
+  background: #fff;
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 24px 64px rgba(0,0,0,.2);
+  text-align: center;
+  animation: scaleIn .25s ease;
+}
+@keyframes scaleIn { from{opacity:0;transform:scale(.94)} to{opacity:1;transform:scale(1)} }
+
+.modal-icon {
+  width: 56px; height: 56px;
+  background: var(--blue-light);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  margin: 0 auto 20px;
+}
+.modal h2 { font-size: 20px; font-weight: 600; color: var(--gray-900); margin-bottom: 6px; }
+.modal p  { font-size: 13px; color: var(--gray-600); margin-bottom: 24px; font-weight: 300; }
+
+.pwd-field {
+  position: relative;
+  margin-bottom: 8px;
+}
+.pwd-field input {
+  width: 100%;
+  padding: 12px 44px 12px 16px;
+  font-family: 'DM Mono', monospace;
+  font-size: 20px;
+  letter-spacing: .2em;
+  text-align: center;
+  border: 2px solid var(--gray-200);
+  border-radius: 10px;
+  outline: none;
+  color: var(--gray-900);
+  background: var(--gray-50);
+  transition: all .15s ease;
+}
+.pwd-field input:focus { border-color: var(--blue); background: var(--blue-light); box-shadow: 0 0 0 3px rgba(26,115,232,.12); }
+.pwd-field input.error { border-color: var(--red); background: var(--red-light); animation: shake .3s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+.pwd-toggle {
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  font-size: 18px; color: var(--gray-400); padding: 4px;
+}
+.pwd-toggle:hover { color: var(--gray-600); }
+
+.error-msg {
+  font-size: 12px; color: var(--red);
+  min-height: 18px; margin-bottom: 16px;
+  text-align: left;
+}
+
+.btn-unlock {
+  width: 100%;
+  padding: 12px 24px;
+  background: var(--blue);
+  color: #fff;
+  border: none; border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all .2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-unlock:hover { background: var(--blue-dark); transform: translateY(-1px); }
+.btn-unlock:active { transform: translateY(0); }
+
+.btn-cancel {
+  width: 100%; padding: 10px;
+  background: none; border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--gray-400);
+  cursor: pointer; margin-top: 10px;
+  border-radius: 8px; transition: all .15s ease;
+}
+.btn-cancel:hover { background: var(--gray-100); color: var(--gray-600); }
+
+/* ══════════════════════════════════════
+   MAIN SYSTEM
+══════════════════════════════════════ */
+#systemPage { display: none; min-height: 100vh; background: #f0f4ff; }
+
+/* Top Navbar */
+.navbar {
+  background: #fff;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 40px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 1px 8px rgba(0,0,0,.06);
+}
+.navbar-brand {
+  display: flex; align-items: center; gap: 12px;
+}
+.navbar-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.navbar-title {
+  font-size: 16px; font-weight: 600; color: var(--gray-900);
+}
+.navbar-title span {
+  font-size: 11px; font-weight: 400; color: var(--gray-400);
+  display: block; margin-top: -2px;
+}
+.navbar-right {
+  display: flex; align-items: center; gap: 12px;
+}
+.nav-date {
+  font-size: 12px; color: var(--gray-400);
+}
+.btn-logout {
+  padding: 7px 16px;
+  background: var(--red-light); color: var(--red);
+  border: 1.5px solid #f8b4b0; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .15s ease;
+}
+.btn-logout:hover { background: var(--red); color: #fff; }
+
+/* Tab navigation */
+.tabs-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 40px;
+  display: flex; gap: 0;
+}
+.tab-btn {
+  padding: 14px 24px;
+  background: none; border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  color: var(--gray-600);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all .15s ease;
+  display: flex; align-items: center; gap: 8px;
+  position: relative; top: 1px;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--gray-900); background: var(--gray-50); }
+.tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+.tab-btn.active.green-tab { color: var(--green); border-bottom-color: var(--green); }
+.tab-btn.active.orange-tab { color: var(--orange); border-bottom-color: var(--orange); }
+.tab-btn.active.purple-tab { color: #7c3aed; border-bottom-color: #7c3aed; }
+
+/* Tab content */
+.tab-content { display: none; padding: 32px 40px; max-width: 1100px; margin: 0 auto; }
+.tab-content.active { display: block; animation: fadeUp .25s ease; }
+
+/* ── FORM CARD ── */
+.form-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  width: 100%;
+}
+.form-header {
+  padding: 28px 36px 24px;
+}
+.form-header.blue   { background: var(--blue); }
+.form-header.green  { background: var(--green); }
+.form-header.orange { background: var(--orange); }
+
+.form-header-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.18); color: #fff;
+  font-size: 11px; font-weight: 500; letter-spacing: .08em;
+  text-transform: uppercase; padding: 4px 10px;
+  border-radius: 20px; margin-bottom: 10px;
+}
+.badge-dot { width:6px; height:6px; background:#69f0ae; border-radius:50%; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+.form-header h2 { color:#fff; font-size:20px; font-weight:600; margin-bottom:4px; }
+.form-header p  { color:rgba(255,255,255,.78); font-size:13px; font-weight:300; }
+
+.form-body { padding: 28px 36px; }
+.form-note { font-size:12px; color:var(--gray-400); margin-bottom:20px; }
+
+.section-label {
+  font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  margin-bottom:14px; padding-bottom:8px; border-bottom:2px solid;
+  display:flex; align-items:center; gap:8px;
+}
+.section-label::before { content:''; width:3px; height:14px; border-radius:2px; display:inline-block; }
+.section-label.blue   { color:var(--blue);   border-bottom-color:var(--blue-light); }
+.section-label.blue::before   { background:var(--blue); }
+.section-label.green  { color:var(--green);  border-bottom-color:var(--green-light); }
+.section-label.green::before  { background:var(--green); }
+.section-label.orange { color:var(--orange); border-bottom-color:var(--orange-light); }
+.section-label.orange::before { background:var(--orange); }
+
+.field-group { margin-bottom:22px; }
+.row-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+.field { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+.field:last-child { margin-bottom:0; }
+label { font-size:13px; font-weight:500; color:var(--gray-800); display:flex; align-items:center; gap:4px; }
+.required { color:var(--red); font-size:14px; }
+.hint { font-size:11px; color:var(--gray-400); font-weight:400; }
+
+input[type="text"], input[type="number"], input[type="date"], input[type="tel"], select, textarea {
+  font-family:'DM Sans',sans-serif; font-size:14px; color:var(--gray-900);
+  background:var(--gray-50); border:1.5px solid var(--gray-200);
+  border-radius:8px; padding:10px 14px; width:100%;
+  transition:all .15s ease; outline:none;
+  appearance:none; -webkit-appearance:none;
+}
+textarea { resize:vertical; min-height:80px; }
+input::placeholder, textarea::placeholder { color:var(--gray-400); }
+select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa0a6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; cursor:pointer;
+}
+
+/* Focus colors per tab */
+#tab-item input:focus, #tab-item select:focus, #tab-item textarea:focus {
+  border-color:var(--blue); background:var(--blue-light); box-shadow:0 0 0 3px rgba(26,115,232,.1);
+}
+#tab-customer input:focus, #tab-customer select:focus {
+  border-color:var(--green); background:var(--green-light); box-shadow:0 0 0 3px rgba(15,157,88,.1);
+}
+#tab-dispatch input:focus, #tab-dispatch select:focus {
+  border-color:var(--orange); background:var(--orange-light); box-shadow:0 0 0 3px rgba(227,116,0,.1);
+}
+#tab-dispentry input:focus, #tab-dispentry select:focus {
+  border-color:#7c3aed; background:#f5f3ff; box-shadow:0 0 0 3px rgba(124,58,237,.1);
+}
+
+/* Buttons */
+.btn-submit {
+  width:100%; padding:13px 24px;
+  color:#fff; border:none; border-radius:10px;
+  font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+  cursor:pointer; transition:all .2s ease;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:24px;
+}
+.btn-submit.blue   { background:var(--blue); }
+.btn-submit.blue:hover   { background:var(--blue-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(26,115,232,.35); }
+.btn-submit.green  { background:var(--green); }
+.btn-submit.green:hover  { background:var(--green-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(15,157,88,.35); }
+.btn-submit.orange { background:var(--orange); }
+.btn-submit.orange:hover { background:var(--orange-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(227,116,0,.35); }
+.btn-submit:active { transform:translateY(0); }
+.btn-submit:disabled { background:var(--gray-400) !important; cursor:not-allowed; transform:none; box-shadow:none; }
+
+.spinner { width:18px; height:18px; border:2.5px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; display:none; flex-shrink:0; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Toast */
+.toast {
+  position:fixed; top:24px; left:50%;
+  transform:translateX(-50%) translateY(-80px);
+  padding:12px 22px; border-radius:10px;
+  font-size:14px; font-weight:500;
+  box-shadow:0 8px 24px rgba(0,0,0,.15);
+  display:flex; align-items:center; gap:10px;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  z-index:9999; min-width:280px; max-width:90vw; justify-content:center;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.success { background:var(--green); color:#fff; }
+.toast.error   { background:var(--red);   color:#fff; }
+
+/* Result boxes */
+.result-box {
+  display:none; margin-top:16px; border-radius:10px; padding:14px 18px;
+}
+.result-box.show-green { display:flex; align-items:flex-start; gap:12px; background:var(--green-light); border:1.5px solid #81c995; }
+.result-text  { font-size:13px; color:#0a7a3c; }
+.result-id    { font-family:'DM Mono',monospace; font-weight:600; font-size:14px; color:var(--green); display:block; margin-top:2px; }
+.result-id-tag { font-family:'DM Mono',monospace; font-size:12px; color:var(--green); background:#c6f0d8; display:inline-block; padding:2px 8px; border-radius:4px; margin:2px 4px 2px 0; }
+
+/* Loading */
+.loading-dropdown {
+  color:var(--gray-400); font-style:italic; font-size:13px;
+  padding:10px 14px; background:var(--gray-100);
+  border-radius:8px; border:1.5px solid var(--gray-200);
+}
+.loading-box { display:flex; align-items:center; gap:10px; padding:16px; background:var(--gray-100); border-radius:8px; color:var(--gray-600); font-size:13px; }
+.loading-spinner { width:16px; height:16px; border:2px solid var(--gray-300); border-top-color:var(--orange); border-radius:50%; animation:spin .7s linear infinite; flex-shrink:0; }
+
+/* Items Table (Dispatch) */
+.items-section { display:none; }
+.items-section.visible { display:block; }
+.items-count { font-size:12px; font-weight:600; color:var(--orange); background:var(--orange-light); padding:3px 10px; border-radius:20px; }
+.items-table { width:100%; border-collapse:collapse; }
+.items-table thead tr { background:var(--gray-100); }
+.items-table th { font-size:11px; font-weight:600; color:var(--gray-600); text-transform:uppercase; letter-spacing:.06em; padding:10px 12px; text-align:left; border-bottom:2px solid var(--gray-200); }
+.items-table td { padding:10px 12px; border-bottom:1px solid var(--gray-100); vertical-align:middle; }
+.items-table tr:last-child td { border-bottom:none; }
+.items-table tbody tr:hover td { background:var(--orange-light); }
+.item-name-cell { font-size:13px; font-weight:500; color:var(--gray-900); }
+.item-sub { font-size:11px; color:var(--gray-400); margin-top:2px; }
+.item-erp-cell  { font-family:'DM Mono',monospace; font-size:12px; color:var(--gray-600); }
+.item-type-cell { font-size:12px; color:var(--gray-400); }
+.qty-input { font-family:'DM Sans',sans-serif; font-size:14px; color:var(--gray-900); background:var(--gray-50); border:1.5px solid var(--gray-200); border-radius:8px; padding:8px 12px; width:110px; text-align:center; outline:none; transition:all .15s ease; }
+.qty-input:focus { border-color:var(--orange); background:var(--orange-light); box-shadow:0 0 0 3px rgba(227,116,0,.12); }
+.empty-state { text-align:center; padding:32px 20px; color:var(--gray-400); }
+.empty-state-icon { font-size:36px; margin-bottom:8px; }
+.empty-state p { font-size:13px; }
+.date-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:#fff; padding:6px 12px; border-radius:8px; font-size:12.5px; margin-top:10px; }
+
+@media(max-width:768px) {
+  .tabs-bar { padding:0 16px; overflow-x:auto; }
+  .tab-content { padding:20px 16px; }
+  .form-body  { padding:20px; }
+  .form-header { padding:20px 24px; }
+  .row-2 { grid-template-columns:1fr; }
+  .navbar { padding:0 16px; }
+  .qty-input { width:85px; }
+  .navbar-title span, .nav-date { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LANDING PAGE
+══════════════════════════════ -->
+<div id="landingPage">
+  <div class="landing-card">
+    <div class="landing-logo">📊</div>
+    <h1>OTIF Report System</h1>
+    <p>On Time In Full — Dispatch tracking & reporting platform</p>
+    <button class="btn-enter" onclick="openPasswordModal()">
+      🔐 OTIF Report System
+    </button>
+    <div class="landing-footer">Powered by Google Sheets · Secure Access</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PASSWORD MODAL
+══════════════════════════════ -->
+<div class="modal-overlay" id="pwdModal">
+  <div class="modal">
+    <div class="modal-icon">🔒</div>
+    <h2>Enter Password</h2>
+    <p>Enter your access password to continue</p>
+    <div class="pwd-field">
+      <input type="password" id="pwdInput" maxlength="10" placeholder="••••"
+        onkeydown="if(event.key==='Enter') verifyPassword()"
+        oninput="document.getElementById('pwdError').textContent=''">
+      <button class="pwd-toggle" onclick="togglePwd()" id="pwdToggleBtn">👁</button>
+    </div>
+    <div class="error-msg" id="pwdError"></div>
+    <button class="btn-unlock" onclick="verifyPassword()">🔓 Unlock System</button>
+    <button class="btn-cancel" onclick="closePasswordModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MAIN SYSTEM PAGE
+══════════════════════════════ -->
+<div id="systemPage">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="navbar-logo">📊</div>
+      <div class="navbar-title">
+        OTIF Report System
+        <span>On Time In Full · Dispatch Tracking</span>
+      </div>
+    </div>
+    <div class="navbar-right">
+      <span class="nav-date" id="navDate"></span>
+      <button class="btn-logout" onclick="logout()">🔒 Logout</button>
+    </div>
+  </nav>
+
+  <!-- Tabs -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" id="tabBtn-item" onclick="switchTab('item')">
+      📦 Item Master
+    </button>
+    <button class="tab-btn" id="tabBtn-customer" onclick="switchTab('customer')">
+      🏢 Customer Master
+    </button>
+    <button class="tab-btn" id="tabBtn-dispatch" onclick="switchTab('dispatch')">
+      🚚 Daily Dispatch Plan
+    </button>
+    <button class="tab-btn" id="tabBtn-dispentry" onclick="switchTab('dispentry')">
+      📬 Dispatch Entry
+    </button>
+  </div>
+
+  <!-- ── TAB: ITEM MASTER ── -->
+  <div class="tab-content active" id="tab-item">
+    <div class="form-card">
+      <div class="form-header blue">
+        <div class="form-header-badge"><span class="badge-dot"></span>Item Master</div>
+        <h2>📦 Item Master Form</h2>
+        <p>Add a new item linked to a customer — saved directly to Google Sheet</p>
+      </div>
+      <div class="form-body">
+        <p class="form-note"><span class="required">*</span> marked fields are required</p>
+        <div class="field-group">
+          <div class="section-label blue">Item Details</div>
+          <div class="field">
+            <label>Customer Name <span class="required">*</span></label>
+            <div id="item-customerWrap"><div class="loading-dropdown">⏳ Loading customers...</div></div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Item Name <span class="required">*</span></label>
+              <input type="text" id="item-itemName" placeholder="e.g. Housing Assembly">
+            </div>
+            <div class="field">
+              <label>Common Name <span class="required">*</span> <span class="hint">(short name)</span></label>
+              <input type="text" id="item-commonName" placeholder="e.g. Housing">
+            </div>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea id="item-description" placeholder="Enter item description..."></textarea>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Item Type <span class="required">*</span></label>
+              <select id="item-itemType">
+                <option value="">-- Select Type --</option>
+                <option value="Corrugated">Corrugated (Corr)</option>
+                <option value="Wood">Wood</option>
+                <option value="Wood + Corrugated">Wood + Corrugated</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>ERP Code <span class="required">*</span></label>
+              <input type="text" id="item-erpCode" placeholder="e.g. MAT-001">
+            </div>
+          </div>
+        </div>
+        <button class="btn-submit blue" id="item-submitBtn" onclick="submitItem()">
+          <span class="spinner" id="item-spinner"></span>
+          <span id="item-btnText">✓ Save Item</span>
+        </button>
+        <div class="result-box" id="item-resultBox">
+          <span style="font-size:20px">✅</span>
+          <div class="result-text">Item added successfully!<span class="result-id" id="item-resultId"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: CUSTOMER MASTER ── -->
+  <div class="tab-content" id="tab-customer">
+    <div class="form-card">
+      <div class="form-header green">
+        <div class="form-header-badge"><span class="badge-dot"></span>Customer Master</div>
+        <h2>🏢 Customer Master Form</h2>
+        <p>Add a new customer — saved directly to Google Sheet</p>
+      </div>
+      <div class="form-body">
+        <p class="form-note"><span class="required">*</span> marked fields are required</p>
+        <div class="section-label green">Customer Details</div>
+        <div class="field">
+          <label>Customer Name <span class="required">*</span></label>
+          <input type="text" id="cust-customerName" placeholder="e.g. Sona BLW Precision">
+        </div>
+        <button class="btn-submit green" id="cust-submitBtn" onclick="submitCustomer()">
+          <span class="spinner" id="cust-spinner"></span>
+          <span id="cust-btnText">✓ Save Customer</span>
+        </button>
+        <div class="result-box" id="cust-resultBox">
+          <span style="font-size:20px">✅</span>
+          <div class="result-text">Customer added successfully!<span class="result-id" id="cust-resultId"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: DISPATCH ENTRY ── -->
+  <div class="tab-content" id="tab-dispatch">
+    <div class="form-card">
+      <div class="form-header orange">
+        <div class="form-header-badge"><span class="badge-dot"></span>Daily Dispatch Plan</div>
+        <h2>🚚 Daily Dispatch Plan</h2>
+        <p>Select date and customer — all items will load automatically</p>
+        <div class="date-badge">📅 <span id="disp-todayDate"></span></div>
+      </div>
+      <div class="form-body">
+        <p class="form-note"><span class="required">*</span> marked fields are required</p>
+
+        <!-- Step 1 -->
+        <div class="field-group">
+          <div class="section-label orange">Step 1 — Select Date & Customer</div>
+          <div class="row-2">
+            <div class="field">
+              <label>Dispatch Date <span class="required">*</span></label>
+              <input type="date" id="disp-date" onchange="onDispatchChange()">
+            </div>
+            <div class="field">
+              <label>Customer <span class="required">*</span></label>
+              <div id="disp-customerWrap"><div class="loading-dropdown">⏳ Loading customers...</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Items -->
+        <div class="items-section" id="disp-itemsSection">
+          <div class="section-label orange" style="justify-content:space-between;">
+            <span>Step 2 — Enter Order Qty for Each Item</span>
+            <span class="items-count" id="disp-itemsCount"></span>
+          </div>
+          <div id="disp-itemsBody"></div>
+        </div>
+
+        <button class="btn-submit orange" id="disp-submitBtn" onclick="submitDispatch()" style="display:none;">
+          <span class="spinner" id="disp-spinner"></span>
+          <span id="disp-btnText">✓ Save All Entries</span>
+        </button>
+
+        <div class="result-box" id="disp-resultBox">
+          <div class="result-text" style="font-weight:600;font-size:14px;margin-bottom:6px;">✅ Dispatch entries saved successfully!</div>
+          <div id="disp-resultIds"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: DISPATCH ENTRY ── -->
+  <div class="tab-content" id="tab-dispentry" style="max-width:100%;padding:32px 40px;">
+    <div class="form-card">
+      <div class="form-header" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);">
+        <div class="form-header-badge"><span class="badge-dot"></span>Dispatch Entry</div>
+        <h2>📬 Dispatch Entry</h2>
+        <p>Enter Actual Dispatch Qty, Basic Rate and Freight for each plan</p>
+      </div>
+      <div class="form-body">
+
+        <!-- Step 1: Date + Dispatch Type + Customer -->
+        <div class="field-group">
+          <div class="section-label" style="color:#7c3aed;border-bottom-color:#f5f3ff;">
+            <span style="width:3px;height:14px;background:#7c3aed;border-radius:2px;display:inline-block;"></span>
+            Step 1 — Select Date & Dispatch Type
+          </div>
+
+          <!-- Row 1: Date + Type -->
+          <div class="row-2" style="margin-bottom:16px;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Dispatch Plan Date <span class="required">*</span></label>
+              <input type="date" id="de-date" onchange="onDEDateChange()">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Dispatch Type <span class="required">*</span></label>
+              <select id="de-dispatchType" onchange="onDispatchTypeChange()" style="border-color:#ddd6fe;">
+                <option value="">-- Select Type --</option>
+                <option value="single">Single Customer</option>
+                <option value="multiple">Multiple Customers</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Single Customer Dropdown -->
+          <div id="de-singleWrap" style="display:none;margin-bottom:16px;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Select Customer <span class="required">*</span></label>
+              <div id="de-singleCustomerDrop"><div class="loading-dropdown">⏳ Loading customers...</div></div>
+            </div>
+          </div>
+
+          <!-- Multiple Customer Checkboxes -->
+          <div id="de-multiWrap" style="display:none;margin-bottom:16px;">
+            <label style="font-size:13px;font-weight:500;color:var(--gray-800);margin-bottom:8px;display:block;">
+              Select Customers <span class="required">*</span>
+              <span style="font-size:11px;font-weight:400;color:var(--gray-400);margin-left:6px;">(select all that apply)</span>
+            </label>
+            <div id="de-multiCustomerList" style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:8px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;">
+              <div class="loading-dropdown">⏳ Loading customers...</div>
+            </div>
+          </div>
+
+          <!-- Load Button -->
+          <div id="de-loadBtnWrap" style="display:none;">
+            <button onclick="loadDispatchEntries()"
+              style="padding:11px 24px;background:#7c3aed;color:#fff;border:none;border-radius:8px;
+              font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;
+              display:flex;align-items:center;gap:8px;transition:all .15s;">
+              📋 Load Dispatch Plan
+            </button>
+          </div>
+        </div>
+
+        <!-- Dispatch Entries Table -->
+        <div class="field-group">
+          <div class="section-label" style="color:#7c3aed;border-bottom-color:#f5f3ff;justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:8px;">
+              <span style="width:3px;height:14px;background:#7c3aed;border-radius:2px;display:inline-block;"></span>
+              Dispatch Plan Entries
+            </span>
+            <span id="de-count" style="font-size:11px;font-weight:600;color:#7c3aed;background:#f5f3ff;padding:3px 10px;border-radius:20px;display:none;"></span>
+          </div>
+          <div id="de-tableWrap">
+            <div class="today-empty-row">📅 Select a date to load dispatch entries.</div>
+          </div>
+        </div>
+
+        <!-- Freight now per-customer in table — this section kept for JS reference only -->
+        <div id="de-freightSection" style="display:none;"></div>
+
+        <!-- Submit Button -->
+        <button class="btn-submit" id="de-submitBtn" onclick="submitDispatchEntry()"
+          style="display:none;background:linear-gradient(135deg,#7c3aed,#5b21b6);">
+          <span class="spinner" id="de-spinner"></span>
+          <span id="de-btnText">✓ Save Dispatch Entry</span>
+        </button>
+
+        <!-- Result -->
+        <div class="result-box" id="de-resultBox" style="display:none;margin-top:16px;">
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /systemPage -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8fRTbw89LhhjroLu_wtzVsZnHcxGXjoNXKBGisK0IpOWMo_6NAfTLXyJwSidZmfDw/exec";
+var PASSWORD   = "2026";
+var loadedDispatchItems = [];
+
+// ── LANDING / AUTH ──────────────────────────────
+function openPasswordModal() {
+  document.getElementById('pwdModal').classList.add('active');
+  setTimeout(() => document.getElementById('pwdInput').focus(), 200);
+}
+function closePasswordModal() {
+  document.getElementById('pwdModal').classList.remove('active');
+  document.getElementById('pwdInput').value = '';
+  document.getElementById('pwdError').textContent = '';
+}
+function togglePwd() {
+  var inp = document.getElementById('pwdInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+function verifyPassword() {
+  var pwd = document.getElementById('pwdInput').value;
+  if (pwd === PASSWORD) {
+    closePasswordModal();
+    enterSystem();
+  } else {
+    var inp = document.getElementById('pwdInput');
+    inp.classList.add('error');
+    document.getElementById('pwdError').textContent = '❌ Incorrect password. Please try again.';
+    setTimeout(() => inp.classList.remove('error'), 400);
+    inp.value = '';
+    inp.focus();
+  }
+}
+function enterSystem() {
+  try {
+    document.getElementById('landingPage').style.display = 'none';
+    document.getElementById('systemPage').style.display = 'block';
+    var now = new Date();
+    var todayStr = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    var dispDate = document.getElementById('disp-date');
+    var deDate   = document.getElementById('de-date');
+    var dispToday= document.getElementById('disp-todayDate');
+    var navDate  = document.getElementById('navDate');
+    if (dispDate)  dispDate.value = todayStr;
+    if (deDate)    deDate.value   = todayStr;
+    if (dispToday) dispToday.textContent = now.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    if (navDate)   navDate.textContent   = now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    loadAllCustomers();
+  } catch(err) {
+    console.error('enterSystem error:', err);
+  }
+}
+function logout() {
+  document.getElementById('systemPage').style.display = 'none';
+  document.getElementById('landingPage').style.display = 'flex';
+}
+
+// ── TABS ────────────────────────────────────────
+function switchTab(tab) {
+  ['item','customer','dispatch','dispentry'].forEach(t => {
+    document.getElementById('tab-'+t).classList.remove('active');
+    document.getElementById('tabBtn-'+t).classList.remove('active','green-tab','orange-tab');
+  });
+  document.getElementById('tab-'+tab).classList.add('active');
+  var btn = document.getElementById('tabBtn-'+tab);
+  btn.classList.add('active');
+  if (tab==='customer') btn.classList.add('green-tab');
+  if (tab==='dispatch') btn.classList.add('orange-tab');
+  if (tab==='dispentry') { btn.classList.add('purple-tab'); loadDispatchEntries(); }
+}
+
+// ── CUSTOMERS LOAD (shared) ──────────────────────
+var _customers = [];
+function loadAllCustomers() {
+  fetch(SCRIPT_URL+'?action=getCustomers')
+    .then(r=>r.json())
+    .then(res=>{
+      _customers = (res.success && res.customers) ? res.customers : [];
+      buildCustomerDropdown('item-customerWrap', 'item-customerSelect', false);
+      buildCustomerDropdown('disp-customerWrap', 'disp-customerSelect', true);
+    })
+    .catch(function(){
+      _customers = [];
+      ['item-customerWrap','disp-customerWrap'].forEach(function(id){
+        var el = document.getElementById(id);
+        if(el) el.innerHTML='<input type="text" placeholder="Enter customer name">';
+      });
+    });
+}
+function buildCustomerDropdown(wrapId, selId, withOnChange) {
+  var wrap = document.getElementById(wrapId);
+  if (_customers.length > 0) {
+    var sel = document.createElement('select'); sel.id = selId;
+    sel.innerHTML = '<option value="">-- Select Customer --</option>';
+    _customers.forEach(c=>{ sel.innerHTML += '<option value="'+c.customerName+'">'+c.customerName+'</option>'; });
+    if (withOnChange) sel.onchange = onDispatchChange;
+    wrap.innerHTML = ''; wrap.appendChild(sel);
+  } else {
+    wrap.innerHTML = '<input type="text" id="'+selId+'" placeholder="Enter customer name"'+(withOnChange?' onchange="onDispatchChange()"':'')+' >';
+  }
+}
+function refreshCustomerDropdowns() {
+  // Reload customers and rebuild all dropdowns
+  fetch(SCRIPT_URL+'?action=getCustomers')
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      _customers = (res.success && res.customers) ? res.customers : [];
+      buildCustomerDropdown('item-customerWrap','item-customerSelect',false);
+      buildCustomerDropdown('disp-customerWrap','disp-customerSelect',true);
+      // Also rebuild DE dropdowns if type already selected
+      var deType = document.getElementById('de-dispatchType');
+      if (deType && deType.value === 'single')   buildSingleDropdown();
+      if (deType && deType.value === 'multiple') buildMultiCheckboxes();
+    });
+}
+function getVal(id) { var el=document.getElementById(id); return el ? el.value.trim() : ''; }
+
+// ── TOAST ───────────────────────────────────────
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast '+type; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+// ── ITEM MASTER ──────────────────────────────────
+function setItemLoading(on) {
+  document.getElementById('item-submitBtn').disabled = on;
+  document.getElementById('item-spinner').style.display = on?'block':'none';
+  document.getElementById('item-btnText').textContent = on?'Saving...':'✓ Save Item';
+}
+function submitItem() {
+  var customerName = getVal('item-customerSelect');
+  var itemName     = getVal('item-itemName');
+  var commonName   = getVal('item-commonName');
+  var description  = getVal('item-description');
+  var itemType     = getVal('item-itemType');
+  var erpCode      = getVal('item-erpCode');
+  if (!customerName) { showToast('⚠️ Please select a Customer!','error'); return; }
+  if (!itemName)     { showToast('⚠️ Item Name is required!','error'); return; }
+  if (!commonName)   { showToast('⚠️ Common Name is required!','error'); return; }
+  if (!itemType)     { showToast('⚠️ Please select Item Type!','error'); return; }
+  if (!erpCode)      { showToast('⚠️ ERP Code is required!','error'); return; }
+  setItemLoading(true);
+  document.getElementById('item-resultBox').className='result-box';
+  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:"addItem",data:{customerName,itemName,commonName,description,itemType,erpCode}})})
+  .then(r=>r.json()).then(res=>{
+    setItemLoading(false);
+    if(res.success){
+      showToast('✅ Item added successfully!','success');
+      var rb=document.getElementById('item-resultBox');
+      rb.className='result-box show-green';
+      document.getElementById('item-resultId').textContent=res.uniqueId;
+      ['item-itemName','item-commonName','item-description','item-erpCode'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('item-itemType').value='';
+      var sel=document.getElementById('item-customerSelect');
+      if(sel&&sel.tagName==='SELECT')sel.value='';
+    } else { showToast('❌ Error: '+res.message,'error'); }
+  }).catch(()=>{setItemLoading(false);showToast('❌ Connection error. Please try again.','error');});
+}
+
+// ── CUSTOMER MASTER ──────────────────────────────
+function setCustLoading(on) {
+  document.getElementById('cust-submitBtn').disabled = on;
+  document.getElementById('cust-spinner').style.display = on?'block':'none';
+  document.getElementById('cust-btnText').textContent = on?'Saving...':'✓ Save Customer';
+}
+function submitCustomer() {
+  var customerName = getVal('cust-customerName');
+  if (!customerName) { showToast('⚠️ Customer Name is required!','error'); return; }
+  setCustLoading(true);
+  document.getElementById('cust-resultBox').className='result-box';
+  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:"addCustomer",data:{customerName}})})
+  .then(r=>r.json()).then(res=>{
+    setCustLoading(false);
+    if(res.success){
+      showToast('✅ Customer added successfully!','success');
+      var rb=document.getElementById('cust-resultBox');
+      rb.className='result-box show-green';
+      document.getElementById('cust-resultId').textContent=res.uniqueId;
+      document.getElementById('cust-customerName').value='';
+      refreshCustomerDropdowns();
+    } else { showToast('❌ Error: '+res.message,'error'); }
+  }).catch(()=>{setCustLoading(false);showToast('❌ Connection error. Please try again.','error');});
+}
+
+// ── DISPATCH ENTRY ───────────────────────────────
+function onDispatchChange() {
+  var date     = getVal('disp-date');
+  var customer = getVal('disp-customerSelect');
+  if (!date || !customer) return;
+  loadDispatchItems(customer);
+}
+function loadDispatchItems(customerName) {
+  var itemsSection = document.getElementById('disp-itemsSection');
+  var itemsBody    = document.getElementById('disp-itemsBody');
+  var submitBtn    = document.getElementById('disp-submitBtn');
+  itemsSection.classList.add('visible');
+  submitBtn.style.display = 'none';
+  document.getElementById('disp-resultBox').className='result-box';
+  itemsBody.innerHTML='<div class="loading-box"><div class="loading-spinner"></div> Loading items for '+customerName+'...</div>';
+  fetch(SCRIPT_URL+'?action=getItemsByCustomer&customerName='+encodeURIComponent(customerName))
+  .then(r=>r.json()).then(res=>{
+    if(res.success && res.items.length>0){
+      loadedDispatchItems=res.items;
+      renderDispatchItems(res.items);
+      document.getElementById('disp-itemsCount').textContent=res.items.length+' items';
+      submitBtn.style.display='flex';
+    } else {
+      loadedDispatchItems=[];
+      itemsBody.innerHTML='<div class="empty-state"><div class="empty-state-icon">📭</div><p>No items found for <strong>'+customerName+'</strong>.<br>Please add items in Item Master first.</p></div>';
+      submitBtn.style.display='none';
+    }
+  }).catch(()=>{
+    itemsBody.innerHTML='<div class="empty-state"><div class="empty-state-icon">⚠️</div><p>Failed to load items. Check connection.</p></div>';
+    submitBtn.style.display='none';
+  });
+}
+function renderDispatchItems(items) {
+  var html='<table class="items-table"><thead><tr><th>#</th><th>Item Name</th><th>ERP Code</th><th>Type</th><th>Order Qty</th></tr></thead><tbody>';
+  items.forEach(function(item,idx){
+    html+='<tr>';
+    html+='<td style="font-size:12px;color:var(--gray-400);font-weight:600;">'+(idx+1)+'</td>';
+    html+='<td><div class="item-name-cell">'+item.itemName+'</div><div class="item-sub">'+(item.commonName||'')+'</div></td>';
+    html+='<td><span class="item-erp-cell">'+(item.erpCode||'—')+'</span></td>';
+    html+='<td><span class="item-type-cell">'+(item.itemType||'—')+'</span></td>';
+    html+='<td><input type="number" class="qty-input" id="disp-qty-'+idx+'" placeholder="0" min="0"></td>';
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('disp-itemsBody').innerHTML=html;
+  setTimeout(()=>{var f=document.getElementById('disp-qty-0');if(f)f.focus();},100);
+}
+function setDispLoading(on){
+  document.getElementById('disp-submitBtn').disabled=on;
+  document.getElementById('disp-spinner').style.display=on?'block':'none';
+  document.getElementById('disp-btnText').textContent=on?'Saving...':'✓ Save All Entries';
+}
+function submitDispatch(){
+  var dispatchDate=getVal('disp-date');
+  var customerName=getVal('disp-customerSelect');
+  if(!dispatchDate){showToast('⚠️ Please select Dispatch Date!','error');return;}
+  if(!customerName){showToast('⚠️ Please select a Customer!','error');return;}
+  if(loadedDispatchItems.length===0){showToast('⚠️ No items loaded!','error');return;}
+  var itemsToSave=[];
+  loadedDispatchItems.forEach(function(item,idx){
+    var qty=parseFloat(document.getElementById('disp-qty-'+idx)?.value)||0;
+    if(qty>0) itemsToSave.push({itemName:item.itemName,erpCode:item.erpCode,orderQty:qty,uom:'Set'});
+  });
+  if(itemsToSave.length===0){showToast('⚠️ Enter Order Qty for at least one item!','error');return;}
+  setDispLoading(true);
+  document.getElementById('disp-resultBox').className='result-box';
+  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:"addDispatchBatch",data:{dispatchDate,customerName,items:itemsToSave}})})
+  .then(r=>r.json()).then(res=>{
+    setDispLoading(false);
+    if(res.success){
+      showToast('✅ '+res.count+' item(s) saved!','success');
+      var rb=document.getElementById('disp-resultBox');
+      rb.className='result-box show-green';
+      var idsHtml='';
+      res.savedIds.forEach(id=>{idsHtml+='<span class="result-id-tag">'+id+'</span>';});
+      document.getElementById('disp-resultIds').innerHTML=idsHtml;
+      loadedDispatchItems.forEach(function(_,idx){
+        var el=document.getElementById('disp-qty-'+idx);
+        if(el)el.value='';
+      });
+      // Reset customer dropdown
+      var custSel=document.getElementById('disp-customerSelect');
+      if(custSel) custSel.value='';
+      // Hide items section and submit button
+      loadedDispatchItems=[];
+      document.getElementById('disp-itemsSection').classList.remove('visible');
+      document.getElementById('disp-submitBtn').style.display='none';
+      document.getElementById('disp-resultBox').className='result-box';
+    } else { showToast('❌ Error: '+res.message,'error'); }
+  }).catch(()=>{setDispLoading(false);showToast('❌ Connection error. Please try again.','error');});
+}
+  // ── TODAY'S DISPATCH PLAN ─────────────────────────────
+  function loadTodayPlan() {
+    var today = document.getElementById('disp-date').value;
+    if (!today) return;
+    var body  = document.getElementById('todayPlanBody');
+    var countEl = document.getElementById('todayPlanCount');
+    if (!body) return;
+    body.innerHTML = '<div class="today-empty-row">⏳ Loading today\'s entries...</div>';
+
+    fetch(SCRIPT_URL + '?action=getTodayDispatches&date=' + today)
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        if (!res.success || res.dispatches.length === 0) {
+          body.innerHTML = '<div class="today-empty-row">📭 No entries for today yet.</div>';
+          countEl.style.display = 'none';
+        } else {
+          countEl.textContent = res.dispatches.length + ' entries';
+          countEl.style.display = 'inline-block';
+          var tbl = '<table class="today-plan-table"><thead><tr><th>#</th><th>Customer</th><th>Item Name</th><th>Order Qty</th><th>Status</th></tr></thead><tbody>';
+          res.dispatches.forEach(function(d, i) {
+            var st = (d.otif || 'Pending').toLowerCase();
+            var stLabel = d.otif || 'Pending';
+            tbl += '<tr>' +
+              '<td style="color:var(--gray-400);font-size:12px;font-weight:600;">' + (i+1) + '</td>' +
+              '<td style="font-weight:500;">' + d.customerName + '</td>' +
+              '<td>' + d.itemName + '<br><span style="font-size:11px;color:var(--gray-400);">' + (d.erpCode||'') + '</span></td>' +
+              '<td style="font-weight:600;">' + d.orderQty + ' ' + (d.uom||'Set') + '</td>' +
+              '<td><span class="status-pill ' + st + '">' + stLabel + '</span></td>' +
+              '</tr>';
+          });
+          tbl += '</tbody></table>';
+          body.innerHTML = tbl;
+        }
+      })
+      .catch(function() {
+        body.innerHTML = '<div class="today-empty-row">⚠️ Could not load entries.</div>';
+      });
+  }
+
+  // Reload today plan after successful submit
+  var _origSubmitDispatch = submitDispatch;
+  // Also load on tab switch to dispatch
+
+
+
+  // ══════════════════════════════════════════════════════
+  //  DISPATCH ENTRY TAB — v3
+  // ══════════════════════════════════════════════════════
+  var _deEntries      = [];
+  var _deCustomerKeys = {}; // customer → custKey map
+
+  // ── DATE CHANGE ─────────────────────────────────────
+  function onDEDateChange() {
+    // Reset type and customer selections
+    document.getElementById('de-dispatchType').value = '';
+    document.getElementById('de-singleWrap').style.display  = 'none';
+    document.getElementById('de-multiWrap').style.display   = 'none';
+    document.getElementById('de-loadBtnWrap').style.display = 'none';
+    document.getElementById('de-tableWrap').innerHTML = '<div class="today-empty-row">📅 Select dispatch type to continue.</div>';
+    document.getElementById('de-freightSection').style.display = 'none';
+    document.getElementById('de-submitBtn').style.display = 'none';
+    document.getElementById('de-count').style.display = 'none';
+    _deEntries = [];
+  }
+
+  // ── DISPATCH TYPE CHANGE ─────────────────────────────
+  function onDispatchTypeChange() {
+    var type = document.getElementById('de-dispatchType').value;
+    document.getElementById('de-singleWrap').style.display  = type === 'single'   ? 'block' : 'none';
+    document.getElementById('de-multiWrap').style.display   = type === 'multiple' ? 'block' : 'none';
+    document.getElementById('de-loadBtnWrap').style.display = type ? 'block' : 'none';
+    document.getElementById('de-tableWrap').innerHTML = '<div class="today-empty-row">📅 Select customer(s) and click Load.</div>';
+    document.getElementById('de-freightSection').style.display = 'none';
+    document.getElementById('de-submitBtn').style.display = 'none';
+    document.getElementById('de-count').style.display = 'none';
+    _deEntries = [];
+
+    if (type === 'single') buildSingleDropdown();
+    if (type === 'multiple') buildMultiCheckboxes();
+  }
+
+  // ── BUILD SINGLE CUSTOMER DROPDOWN ──────────────────
+  function buildSingleDropdown() {
+    var wrap = document.getElementById('de-singleCustomerDrop');
+    if (_customers && _customers.length > 0) {
+      var sel = document.createElement('select');
+      sel.id = 'de-singleCustomer';
+      sel.style.cssText = 'border-color:#ddd6fe;';
+      sel.innerHTML = '<option value="">-- Select Customer --</option>';
+      _customers.forEach(function(c) {
+        sel.innerHTML += '<option value="' + c.customerName + '">' + c.customerName + '</option>';
+      });
+      wrap.innerHTML = '';
+      wrap.appendChild(sel);
+    } else {
+      wrap.innerHTML = '<input type="text" id="de-singleCustomer" placeholder="Enter customer name" style="border-color:#ddd6fe;">';
+    }
+  }
+
+  // ── BUILD MULTIPLE CUSTOMER CHECKBOXES ──────────────
+  function buildMultiCheckboxes() {
+    var wrap = document.getElementById('de-multiCustomerList');
+    if (_customers && _customers.length > 0) {
+      wrap.innerHTML = '';
+      _customers.forEach(function(c) {
+        var label = document.createElement('label');
+        label.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;' +
+          'border:1.5px solid #ddd6fe;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;' +
+          'color:var(--gray-800);transition:all .15s;';
+        label.innerHTML =
+          '<input type="checkbox" id="de-chk-' + c.customerName.replace(/\s+/g,'_') + '" ' +
+          'value="' + c.customerName + '" ' +
+          'style="width:16px;height:16px;accent-color:#7c3aed;cursor:pointer;">' +
+          c.customerName;
+        label.querySelector('input').onchange = function() {
+          this.closest('label').style.background    = this.checked ? '#f5f3ff' : '#fff';
+          this.closest('label').style.borderColor   = this.checked ? '#7c3aed' : '#ddd6fe';
+          this.closest('label').style.color         = this.checked ? '#7c3aed' : 'var(--gray-800)';
+        };
+        wrap.appendChild(label);
+      });
+    } else {
+      wrap.innerHTML = '<div style="font-size:13px;color:var(--gray-400);">No customers found. Add customers first.</div>';
+    }
+  }
+
+  // ── GET SELECTED CUSTOMERS ───────────────────────────
+  function getSelectedCustomers() {
+    var type = document.getElementById('de-dispatchType').value;
+    if (type === 'single') {
+      var el = document.getElementById('de-singleCustomer');
+      var v  = el ? el.value.trim() : '';
+      return v ? [v] : [];
+    }
+    if (type === 'multiple') {
+      var checked = document.querySelectorAll('#de-multiCustomerList input[type="checkbox"]:checked');
+      return Array.from(checked).map(function(cb){ return cb.value; });
+    }
+    return [];
+  }
+
+  // ── LOAD DISPATCH ENTRIES ────────────────────────────
+  function loadDispatchEntries() {
+    var date      = document.getElementById('de-date').value;
+    var customers = getSelectedCustomers();
+
+    if (!date)                { showToast('⚠️ Please select a date!', 'error'); return; }
+    if (!customers.length)    { showToast('⚠️ Please select customer(s)!', 'error'); return; }
+
+    var wrap      = document.getElementById('de-tableWrap');
+    var countEl   = document.getElementById('de-count');
+    var freightSec= document.getElementById('de-freightSection');
+    var submitBtn = document.getElementById('de-submitBtn');
+
+    wrap.innerHTML = '<div class="loading-box"><div class="loading-spinner"></div> Checking pending entries...</div>';
+    freightSec.style.display = 'none';
+    submitBtn.style.display  = 'none';
+    countEl.style.display    = 'none';
+    _deEntries = [];
+
+    // Check pending past entries
+    var todayStr = new Date().toISOString().substring(0,10);
+    if (date >= todayStr) {
+      fetch(SCRIPT_URL + '?action=checkPending&date=' + date)
+        .then(function(r){ return r.json(); })
+        .then(function(res) {
+          if (res.hasPending) {
+            var dateList = res.pendingDates.join(', ');
+            wrap.innerHTML =
+              '<div style="background:#fce8e6;border:1.5px solid #f28b82;border-radius:10px;padding:20px 24px;text-align:center;">' +
+                '<div style="font-size:28px;margin-bottom:8px;">⚠️</div>' +
+                '<div style="font-size:15px;font-weight:700;color:#c0392b;margin-bottom:8px;">Pending Entries Found!</div>' +
+                '<div style="font-size:13px;color:#5f6368;margin-bottom:12px;">Complete <strong>' + res.pendingCount + ' pending entries</strong> from past dates first.<br>' +
+                '<span style="font-size:12px;color:#9aa0a6;">Pending dates: ' + dateList + '</span></div>' +
+                '<button onclick="loadPendingDate(\"' + res.pendingDates[0] + '\")" ' +
+                'style="padding:9px 20px;background:#d93025;color:#fff;border:none;border-radius:8px;' +
+                'font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;">📋 Go to ' + res.pendingDates[0] + ' Entries</button>' +
+              '</div>';
+            return;
+          }
+          _fetchForCustomers(date, customers, wrap, countEl, freightSec, submitBtn);
+        })
+        .catch(function(){ _fetchForCustomers(date, customers, wrap, countEl, freightSec, submitBtn); });
+    } else {
+      _fetchForCustomers(date, customers, wrap, countEl, freightSec, submitBtn);
+    }
+  }
+
+  function loadPendingDate(date) {
+    document.getElementById('de-date').value = date;
+    onDEDateChange();
+    showToast('⚠️ Please select dispatch type for ' + date, 'error');
+  }
+
+  // ── FETCH ENTRIES FOR SELECTED CUSTOMERS ─────────────
+  function _fetchForCustomers(date, customers, wrap, countEl, freightSec, submitBtn) {
+    wrap.innerHTML = '<div class="loading-box"><div class="loading-spinner"></div> Loading dispatch plans...</div>';
+    // Fetch all entries for date, then filter by selected customers
+    fetch(SCRIPT_URL + '?action=getDispatchByDate&date=' + date)
+      .then(function(r){ return r.json(); })
+      .then(function(res) {
+        if (!res.success) { wrap.innerHTML = '<div class="today-empty-row">⚠️ Error loading entries.</div>'; return; }
+
+        // Filter by selected customers
+        var filtered = res.dispatches.filter(function(d) {
+          return customers.indexOf(d.customerName) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          wrap.innerHTML = '<div class="today-empty-row">📭 No pending dispatch plans found for selected customer(s) on this date.</div>';
+          return;
+        }
+
+        _deEntries = filtered;
+        countEl.textContent = filtered.length + ' items';
+        countEl.style.display = 'inline-block';
+        renderDETable(filtered);
+        freightSec.style.display = 'none'; // freight now inside customer groups
+        submitBtn.style.display  = 'flex';
+      })
+      .catch(function(){ wrap.innerHTML = '<div class="today-empty-row">⚠️ Connection error.</div>'; });
+  }
+
+  // ── GROUP BY CUSTOMER ────────────────────────────────
+  function groupByCustomer(entries) {
+    var groups = {}, order = [];
+    entries.forEach(function(d) {
+      if (!groups[d.customerName]) { groups[d.customerName] = []; order.push(d.customerName); }
+      groups[d.customerName].push(d);
+    });
+    return { groups: groups, order: order };
+  }
+
+  // ── STATUS HELPERS ───────────────────────────────────
+  function getStatusClass(otif) {
+    if (otif === 'Full Dispatch')    return 'full';
+    if (otif === 'Partial Dispatch') return 'partial';
+    if (otif === 'Dispatch Fail')    return 'fail';
+    return 'pending';
+  }
+
+  // ── RENDER TABLE (customer-wise) ─────────────────────
+  function renderDETable(entries) {
+    var grouped    = groupByCustomer(entries);
+    var tbl        = '';
+    var globalIdx  = 0;
+    _deCustomerKeys = {};
+
+    grouped.order.forEach(function(customer) {
+      var custEntries = grouped.groups[customer];
+      var custKey     = customer.replace(/[^a-zA-Z0-9]/g, '_');
+      _deCustomerKeys[customer] = custKey;
+
+      tbl +=
+        '<div style="margin-bottom:20px;border:1.5px solid #ddd6fe;border-radius:12px;overflow:hidden;">' +
+        // Customer header
+        '<div style="background:linear-gradient(135deg,#7c3aed,#5b21b6);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">' +
+          '<div style="color:#fff;font-size:14px;font-weight:600;">🏢 ' + customer + '</div>' +
+          '<span style="background:rgba(255,255,255,.2);color:#fff;font-size:11px;padding:3px 10px;border-radius:20px;">' + custEntries.length + ' items</span>' +
+        '</div>' +
+        // Items table
+        '<div style="overflow-x:auto;"><table class="today-plan-table" style="margin:0;">' +
+        '<thead><tr><th>#</th><th>Item</th><th>Order Qty</th><th>Actual Dispatch Qty</th><th>Basic Rate (₹/pcs)</th><th>Amount (₹)</th><th>Status</th></tr></thead>' +
+        '<tbody>';
+
+      custEntries.forEach(function(d) {
+        var i = globalIdx++;
+        var attemptNo  = parseInt(d.attemptNo) || 1;
+        var originalId = d.originalPlanId || d.uniqueId;
+        var histBadge  = attemptNo > 1
+          ? '<div style="margin-top:3px;display:inline-flex;align-items:center;gap:4px;background:#fff3e0;border:1px solid #ffb74d;border-radius:5px;padding:1px 7px;">' +
+            '<span style="font-size:10px;font-weight:700;color:#e65100;">🔄 Attempt ' + attemptNo + '</span></div>' +
+            '<div style="font-size:10px;color:var(--gray-400);">Orig: ' + originalId + '</div>'
+          : '';
+
+        tbl +=
+          '<tr id="de-row-' + i + '">' +
+          '<td style="color:var(--gray-400);font-size:12px;font-weight:600;">' + (i+1) + '</td>' +
+          '<td>' + d.itemName + '<br><span style="font-size:11px;color:var(--gray-400);">' + (d.erpCode||'') + '</span>' + histBadge + '</td>' +
+          '<td style="font-weight:600;text-align:center;">' + d.orderQty + ' ' + (d.uom||'Set') + '</td>' +
+          '<td><input type="number" class="qty-input" id="de-qty-' + i + '" placeholder="0" min="0" style="width:90px;" oninput="onQtyChange(' + i + ')"></td>' +
+          '<td><input type="number" class="qty-input" id="de-rate-' + i + '" placeholder="0.00" min="0" step="0.01" style="width:110px;" oninput="updateAmountSummary()"></td>' +
+          '<td style="font-weight:600;" id="de-amt-' + i + '">—</td>' +
+          '<td><span class="status-pill pending" id="de-otif-' + i + '">Pending</span></td>' +
+          '</tr>' +
+          // Dispatch Fail row
+          '<tr id="de-fail-row-' + i + '" style="display:none;background:#fff5f5;">' +
+          '<td></td><td colspan="6">' +
+          '<div style="background:#fce8e6;border-radius:8px;padding:12px 14px;border:1.5px solid #f28b82;">' +
+          '<div style="font-size:11px;font-weight:700;color:#c0392b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">❌ Dispatch Fail Details</div>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">' +
+            '<div style="display:flex;flex-direction:column;gap:4px;flex:2;min-width:180px;">' +
+              '<label style="font-size:11px;font-weight:600;color:#c0392b;">Fail Reason *</label>' +
+              '<input type="text" id="de-failreason-' + i + '" placeholder="e.g. Material shortage..." ' +
+              'style="padding:8px 12px;border:1.5px solid #f28b82;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;outline:none;background:#fff;">' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:6px;min-width:150px;">' +
+              '<label style="font-size:11px;font-weight:600;color:#c0392b;">Add to Next Date?</label>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" id="de-addnext-yes-' + i + '" onclick="toggleAddNext(' + i + ', true)" ' +
+                'style="padding:7px 16px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--gray-600);transition:all .15s;">Yes</button>' +
+                '<button type="button" id="de-addnext-no-' + i + '" onclick="toggleAddNext(' + i + ', false)" ' +
+                'style="padding:7px 16px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--gray-600);transition:all .15s;">No</button>' +
+              '</div>' +
+            '</div>' +
+            '<div id="de-nextdate-wrap-' + i + '" style="display:none;flex-direction:column;gap:4px;min-width:150px;">' +
+              '<label style="font-size:11px;font-weight:600;color:#c0392b;">Next Dispatch Date *</label>' +
+              '<input type="date" id="de-nextdate-' + i + '" ' +
+              'style="padding:8px 12px;border:1.5px solid #f28b82;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;outline:none;background:#fff;">' +
+            '</div>' +
+          '</div></div></td></tr>';
+      });
+
+      tbl += '</tbody></table></div>';
+
+      // Customer dispatch amount mini display
+      tbl +=
+        '<div style="background:#f8f5ff;border-top:1.5px solid #ddd6fe;padding:8px 16px;">' +
+          '<span style="font-size:11px;color:#7c3aed;font-weight:600;">📊 ' + customer + ': ₹<span id="de-custamt-' + custKey + '">0.00</span></span>' +
+        '</div>' +
+        '</div>'; // end customer group
+    }); // end grouped.order.forEach
+
+    // ── COMMON FREIGHT SECTION (after all customer groups) ──
+    var dispType = document.getElementById('de-dispatchType') ? document.getElementById('de-dispatchType').value : 'single';
+    tbl +=
+      '<div style="margin-top:16px;background:#f8f5ff;border:1.5px solid #ddd6fe;border-radius:12px;overflow:hidden;">' +
+        '<div style="background:linear-gradient(135deg,#7c3aed,#5b21b6);padding:12px 18px;">' +
+          '<div style="color:#fff;font-size:13px;font-weight:600;">🚛 ' + (dispType === 'multiple' ? 'Common Vehicle — Freight Details' : 'Freight Details') + '</div>' +
+        '</div>' +
+        '<div style="padding:16px;">' +
+          '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">' +
+            '<div style="display:flex;flex-direction:column;gap:4px;">' +
+              '<label style="font-size:11px;font-weight:600;color:#7c3aed;">Freight Amount (₹)</label>' +
+              '<input type="number" id="de-freight-common" placeholder="0.00" min="0" step="0.01"' +
+              ' style="padding:8px 12px;border:1.5px solid #ddd6fe;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;outline:none;width:160px;"' +
+              ' oninput="updateCommonFreight()">' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px;">' +
+              '<label style="font-size:11px;font-weight:600;color:#7c3aed;">Point Charge (₹) <span style="font-weight:400;color:#9aa0a6;">(optional)</span></label>' +
+              '<input type="number" id="de-point-common" placeholder="0.00" min="0" step="0.01"' +
+              ' style="padding:8px 12px;border:1.5px solid #ddd6fe;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;outline:none;width:160px;"' +
+              ' oninput="updateCommonFreight()">' +
+            '</div>' +
+            '<div style="background:#fff;border:1.5px solid #ddd6fe;border-radius:8px;padding:12px 16px;flex:1;min-width:240px;">' +
+              '<div style="font-size:10px;color:#7c3aed;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">📊 Combined Summary</div>' +
+              '<div style="display:flex;gap:16px;flex-wrap:wrap;">' +
+                '<div><div style="font-size:10px;color:var(--gray-400);">Total Dispatch Amt</div><div style="font-size:15px;font-weight:700;">₹<span id="de-grandtotal">0.00</span></div></div>' +
+                '<div><div style="font-size:10px;color:var(--gray-400);">Total Freight</div><div style="font-size:15px;font-weight:700;color:#7c3aed;">₹<span id="de-totalfreight-common">0.00</span></div></div>' +
+                '<div><div style="font-size:10px;color:var(--gray-400);">Freight %</div><div style="font-size:16px;font-weight:700;color:#7c3aed;"><span id="de-freightpct-common">0.00</span>%</div></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('de-tableWrap').innerHTML = tbl;
+  }
+
+  // ── DEBOUNCED UPDATE (prevents lag on fast typing) ──────
+  var _updateTimer = null;
+  var _pendingIdx  = null;
+  function scheduleUpdate(i) {
+    _pendingIdx = i;
+    if (_updateTimer) clearTimeout(_updateTimer);
+    _updateTimer = setTimeout(function() {
+      onQtyChange(_pendingIdx);
+      _updateTimer = null;
+    }, 80); // 80ms debounce — smooth but responsive
+  }
+
+  // ── QTY CHANGE ───────────────────────────────────────
+  function onQtyChange(i) {
+    updateAmountSummary();
+    var qty     = parseFloat(document.getElementById('de-qty-' + i)?.value) || 0;
+    var failRow = document.getElementById('de-fail-row-' + i);
+    if (failRow) {
+      failRow.style.display = (qty === 0 && document.getElementById('de-qty-' + i).value !== '') ? 'table-row' : 'none';
+      if (qty !== 0) toggleAddNext(i, null);
+    }
+  }
+
+  // ── TOGGLE ADD NEXT DATE ─────────────────────────────
+  function toggleAddNext(i, isYes) {
+    var yesBtn   = document.getElementById('de-addnext-yes-' + i);
+    var noBtn    = document.getElementById('de-addnext-no-'  + i);
+    var dateWrap = document.getElementById('de-nextdate-wrap-' + i);
+    if (!yesBtn || !noBtn || !dateWrap) return;
+    if (isYes === null) {
+      yesBtn.style.cssText  = 'padding:7px 16px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--gray-600);';
+      noBtn.style.cssText   = 'padding:7px 16px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--gray-600);';
+      dateWrap.style.display = 'none'; return;
+    }
+    if (isYes) {
+      yesBtn.style.cssText = 'padding:7px 16px;border:1.5px solid #0f9d58;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#0f9d58;color:#fff;';
+      noBtn.style.cssText  = 'padding:7px 16px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--gray-600);';
+      dateWrap.style.display = 'flex';
+    } else {
+      noBtn.style.cssText  = 'padding:7px 16px;border:1.5px solid #d93025;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#d93025;color:#fff;';
+      yesBtn.style.cssText = 'padding:7px 16px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:DM Sans,sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--gray-600);';
+      dateWrap.style.display = 'none';
+      var di = document.getElementById('de-nextdate-' + i);
+      if (di) di.value = '';
+    }
+  }
+
+  // ── UPDATE AMOUNT SUMMARY (optimized — no repeated DOM lookups) ────
+  function updateAmountSummary() {
+    var grouped   = groupByCustomer(_deEntries);
+    var globalIdx = 0;
+    grouped.order.forEach(function(customer) {
+      var custKey   = _deCustomerKeys[customer] || customer.replace(/[^a-zA-Z0-9]/g,'_');
+      var custTotal = 0;
+      grouped.groups[customer].forEach(function(d) {
+        var i    = globalIdx++;
+        var qty  = parseFloat(document.getElementById('de-qty-'  + i)?.value) || 0;
+        var rate = parseFloat(document.getElementById('de-rate-' + i)?.value) || 0;
+        var amt  = qty * rate;
+        custTotal += amt;
+
+        var amtEl = document.getElementById('de-amt-'  + i);
+        if (amtEl) amtEl.textContent = amt > 0 ? '₹ ' + amt.toFixed(2) : '—';
+
+        var otifEl   = document.getElementById('de-otif-' + i);
+        var orderQty = parseFloat(d.orderQty) || 0;
+        var qtyInput = document.getElementById('de-qty-' + i);
+        if (qtyInput && qtyInput.value !== '') {
+          var status, cls;
+          if (qty === 0)            { status = 'Dispatch Fail';    cls = 'fail'; }
+          else if (qty >= orderQty) { status = 'Full Dispatch';    cls = 'full'; }
+          else                      { status = 'Partial Dispatch'; cls = 'partial'; }
+          if (otifEl) { otifEl.textContent = status; otifEl.className = 'status-pill ' + cls; }
+          var failRow = document.getElementById('de-fail-row-' + i);
+          if (failRow) failRow.style.display = qty === 0 ? 'table-row' : 'none';
+        }
+      });
+      // Update customer amount display
+      var ae = document.getElementById('de-custamt-' + custKey);
+      if (ae) ae.textContent = custTotal.toFixed(2);
+    });
+    // Update common freight summary
+    updateCommonFreight();
+  }
+
+  function updateCustomerSummary(customer, custKey, custTotal) {
+    if (custTotal === undefined || custTotal === null) {
+      var grouped2  = groupByCustomer(_deEntries);
+      var gi        = 0; custTotal = 0;
+      grouped2.order.forEach(function(c) {
+        grouped2.groups[c].forEach(function(d) {
+          var i   = gi++;
+          var qty = parseFloat(document.getElementById('de-qty-'  + i)?.value) || 0;
+          var rt  = parseFloat(document.getElementById('de-rate-' + i)?.value) || 0;
+          if (c === customer) custTotal += qty * rt;
+        });
+      });
+    }
+    var freight = parseFloat(document.getElementById('de-freight-' + custKey)?.value) || 0;
+    var point   = parseFloat(document.getElementById('de-point-'   + custKey)?.value) || 0;
+    var total   = freight + point;
+    var pct     = custTotal > 0 ? ((total / custTotal) * 100).toFixed(2) : '0.00';
+    var ae = document.getElementById('de-custamt-'      + custKey);
+    var te = document.getElementById('de-totalfreight-' + custKey);
+    var pe = document.getElementById('de-freightpct-'   + custKey);
+    if (ae) ae.textContent = custTotal.toFixed(2);
+    if (te) te.textContent = total.toFixed(2);
+    if (pe) pe.textContent = pct;
+  }
+
+  // ── UPDATE COMMON FREIGHT ───────────────────────────
+  function updateCommonFreight() {
+    var freight = parseFloat(document.getElementById('de-freight-common')?.value) || 0;
+    var point   = parseFloat(document.getElementById('de-point-common')?.value)   || 0;
+    var total   = freight + point;
+
+    // Calculate grand total across ALL customers
+    var grandTotal = 0;
+    var grouped    = groupByCustomer(_deEntries);
+    var gi         = 0;
+    grouped.order.forEach(function(customer) {
+      var custKey  = _deCustomerKeys[customer] || customer.replace(/[^a-zA-Z0-9]/g,'_');
+      var custAmt  = 0;
+      grouped.groups[customer].forEach(function(d) {
+        var i    = gi++;
+        var qty  = parseFloat(document.getElementById('de-qty-'  + i)?.value) || 0;
+        var rate = parseFloat(document.getElementById('de-rate-' + i)?.value) || 0;
+        custAmt += qty * rate;
+      });
+      grandTotal += custAmt;
+      var ae = document.getElementById('de-custamt-' + custKey);
+      if (ae) ae.textContent = custAmt.toFixed(2);
+    });
+
+    var pct = grandTotal > 0 ? ((total / grandTotal) * 100).toFixed(2) : '0.00';
+
+    var gtEl  = document.getElementById('de-grandtotal');
+    var tfEl  = document.getElementById('de-totalfreight-common');
+    var pctEl = document.getElementById('de-freightpct-common');
+    if (gtEl)  gtEl.textContent  = grandTotal.toFixed(2);
+    if (tfEl)  tfEl.textContent  = total.toFixed(2);
+    if (pctEl) pctEl.textContent = pct;
+  }
+
+  // ── SET LOADING ──────────────────────────────────────
+  function setDELoading(on) {
+    document.getElementById('de-submitBtn').disabled = on;
+    document.getElementById('de-spinner').style.display  = on ? 'block' : 'none';
+    document.getElementById('de-btnText').textContent    = on ? 'Saving...' : '✓ Save Dispatch Entry';
+  }
+
+  // ── SUBMIT DISPATCH ENTRY ────────────────────────────
+  function submitDispatchEntry() {
+    if (_deEntries.length === 0) { showToast('⚠️ No entries loaded!', 'error'); return; }
+
+    var grouped   = groupByCustomer(_deEntries);
+    var globalIdx = 0;
+    var entries   = [];
+    var hasAny    = false;
+
+    // Common freight for all customers
+    var commonFreight     = parseFloat(document.getElementById('de-freight-common')?.value) || 0;
+    var commonPointCharge = parseFloat(document.getElementById('de-point-common')?.value)   || 0;
+
+    grouped.order.forEach(function(customer) {
+      var custKey     = _deCustomerKeys[customer] || customer.replace(/[^a-zA-Z0-9]/g,'_');
+      var freight     = commonFreight;
+      var pointCharge = commonPointCharge;
+
+      grouped.groups[customer].forEach(function(d) {
+        var i    = globalIdx++;
+        var qty  = parseFloat(document.getElementById('de-qty-'  + i)?.value) || 0;
+        var rate = parseFloat(document.getElementById('de-rate-' + i)?.value) || 0;
+        if (qty > 0 || rate > 0) hasAny = true;
+
+        var nextDate = '', failReason = '', addToNext = false;
+        if (qty === 0) {
+          failReason  = document.getElementById('de-failreason-' + i)?.value || '';
+          var yesBtn  = document.getElementById('de-addnext-yes-' + i);
+          addToNext   = yesBtn && yesBtn.style.background.includes('15, 157, 88');
+          if (addToNext) nextDate = document.getElementById('de-nextdate-' + i)?.value || '';
+        }
+
+        entries.push({
+          rowIndex:       d.rowIndex,
+          actualQty:      qty,
+          basicRate:      rate,
+          freightAmount:  freight,
+          pointCharge:    pointCharge,
+          nextDate:       nextDate,
+          failReason:     failReason,
+          addToNext:      addToNext,
+          originalPlanId: d.originalPlanId || d.uniqueId,
+          attemptNo:      parseInt(d.attemptNo) || 1
+        });
+      });
+    });
+
+    if (!hasAny) { showToast('⚠️ Please enter Actual Qty or Rate for at least one item!', 'error'); return; }
+
+    setDELoading(true);
+    document.getElementById('de-resultBox').style.display = 'none';
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'updateDispatchEntry', data: { entries: entries, freightAmount: 0, pointCharge: 0 } })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(res) {
+      setDELoading(false);
+      if (res.success) {
+        showToast('✅ Dispatch entry saved!', 'success');
+        var rb = document.getElementById('de-resultBox');
+        rb.style.display = 'block';
+        rb.className     = 'result-box show-green';
+        var nextMsg = res.addedToNext && res.addedToNext.length > 0
+          ? '<div style="margin-top:8px;padding:8px 12px;background:#e8f0fe;border-radius:8px;font-size:12px;color:#1a73e8;">📅 Added to next date: <strong>' + res.addedToNext.join(', ') + '</strong></div>'
+          : '';
+        rb.innerHTML =
+          '<div style="font-weight:600;font-size:14px;color:#0a7a3c;margin-bottom:8px;">✅ Dispatch Entry Saved!</div>' +
+          '<div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;">' +
+            '<div><span style="color:var(--gray-400);">Total Amount:</span> <strong>₹ ' + (res.totalAmount||0).toFixed(2) + '</strong></div>' +
+            '<div><span style="color:var(--gray-400);">Freight:</span> <strong>₹ ' + (res.freightAmount||0).toFixed(2) + '</strong></div>' +
+            '<div><span style="color:#7c3aed;">Freight %:</span> <strong style="color:#7c3aed;">' + res.freightPct + '</strong></div>' +
+          '</div>' + nextMsg;
+        // Reset form
+        _deEntries = [];
+        document.getElementById('de-dispatchType').value   = '';
+        document.getElementById('de-singleWrap').style.display  = 'none';
+        document.getElementById('de-multiWrap').style.display   = 'none';
+        document.getElementById('de-loadBtnWrap').style.display = 'none';
+        document.getElementById('de-submitBtn').style.display   = 'none';
+        document.getElementById('de-count').style.display       = 'none';
+        document.getElementById('de-tableWrap').innerHTML = '<div class="today-empty-row">✅ Entry saved! Select date & type for next entry.</div>';
+      } else {
+        showToast('❌ Error: ' + res.message, 'error');
+      }
+    })
+    .catch(function(){ setDELoading(false); showToast('❌ Connection error.', 'error'); });
+  }
+
+
+</script>
+</body>
+</html>
